@@ -176,8 +176,13 @@ def combine_padding_and_causal_masks(padding_mask, causal_mask):
 
     return (causal_mask[:, 0, :, :] & padding_mask)
 
-# Step 17 - compute_raw_attention_scores (not yet solved)
-# TODO: implement
+# Step 17 - compute_raw_attention_scores
+import torch
+
+def compute_raw_attention_scores(query, key):
+    """Compute raw attention scores Q @ K^T over the last two dimensions."""
+    # TODO: matmul query with the transpose of key over the last two axes
+    return query @ key.transpose(-1,-2)
 
 # Step 18 - scale_attention_scores (not yet solved)
 # TODO: implement
