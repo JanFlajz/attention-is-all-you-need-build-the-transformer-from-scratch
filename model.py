@@ -166,8 +166,15 @@ def build_causal_mask(seq_len):
     b = (a == 1)
     return b.T.unsqueeze(0).unsqueeze(1)
 
-# Step 16 - combine_padding_and_causal_masks (not yet solved)
-# TODO: implement
+# Step 16 - combine_padding_and_causal_masks
+import torch
+
+def combine_padding_and_causal_masks(padding_mask, causal_mask):
+    # TODO: combine a (B,1,1,L) padding mask with a (1,1,L,L) causal mask into (B,1,L,L).
+    #print(padding_mask)
+    #print(causal_mask)
+
+    return (causal_mask[:, 0, :, :] & padding_mask)
 
 # Step 17 - compute_raw_attention_scores (not yet solved)
 # TODO: implement
