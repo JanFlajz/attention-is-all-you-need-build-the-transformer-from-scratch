@@ -233,8 +233,13 @@ def scaled_dot_product_attention(query, key, value, mask=None):
     ctx =  apply_attention_weights_to_values(attention_weights,value)
     return ctx,attention_weights
 
-# Step 23 - split_last_dim_into_heads (not yet solved)
-# TODO: implement
+# Step 23 - split_last_dim_into_heads
+import torch
+
+def split_last_dim_into_heads(tensor, num_heads):
+    # TODO: reshape (B, L, d_model) into (B, L, num_heads, d_model // num_heads)
+    
+    return torch.reshape(tensor, (tensor.shape[0], tensor.shape[1], num_heads, tensor.shape[-1]//num_heads))
 
 # Step 24 - transpose_heads_before_sequence (not yet solved)
 # TODO: implement
