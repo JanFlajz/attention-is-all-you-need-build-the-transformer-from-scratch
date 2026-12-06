@@ -263,8 +263,14 @@ def apply_linear_projection(x, weight, bias):
         proj = proj + bias
     return proj
 
-# Step 27 - project_to_query_key_value (not yet solved)
-# TODO: implement
+# Step 27 - project_to_query_key_value
+def project_to_query_key_value(x, w_q, b_q, w_k, b_k, w_v, b_v):
+    # TODO: project x into separate query, key, and value tensors via three linear layers
+    q=k=w = None
+    q = apply_linear_projection(x,w_q,b_q)
+    v = apply_linear_projection(x,w_v,b_v)
+    k = apply_linear_projection(x,w_k,b_k)
+    return q,k,v
 
 # Step 28 - split_qkv_into_heads (not yet solved)
 # TODO: implement
