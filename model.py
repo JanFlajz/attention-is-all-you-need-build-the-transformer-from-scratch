@@ -314,8 +314,11 @@ def assemble_multi_head_attention_forward(query, key, value, w_q, w_k, w_v, w_o,
 
     return merge_heads_and_project_output(ctx,w_o,b_o=None)
 
-# Step 32 - apply_ffn_first_linear_and_relu (not yet solved)
-# TODO: implement
+# Step 32 - apply_ffn_first_linear_and_relu
+def apply_ffn_first_linear_and_relu(x, w1, b1):
+    # TODO: project x by w1, add b1, then apply a ReLU activation.
+    relu = torch.nn.ReLU()
+    return relu(x @ w1 + b1)
 
 # Step 33 - apply_ffn_second_linear (not yet solved)
 # TODO: implement
