@@ -461,8 +461,35 @@ def decoder_layer_feed_forward_sublayer(y, w1, b1, w2, b2, gamma, beta):
         beta
     )
 
-# Step 46 - assemble_decoder_layer (not yet solved)
-# TODO: implement
+# Step 46 - assemble_decoder_layer
+def assemble_decoder_layer(y, encoder_output, layer_params, num_heads, src_mask, tgt_mask):
+    """Run a full decoder layer: masked self-attention, cross-attention, then FFN.
+
+    layer_params keys (all torch tensors):
+      masked self-attention : w_q_self, w_k_self, w_v_self, w_o_self, self_gamma, self_beta
+      cross-attention       : w_q_cross, w_k_cross, w_v_cross, w_o_cross, cross_gamma, cross_beta
+      feed-forward          : w1, b1, w2, b2, ffn_gamma, ffn_beta
+    """
+    # TODO: chain the three decoder sublayers using params from layer_params.
+    masked_self_attention = { "w_q_self", "w_k_self", "w_v_self", 'w_o_self', 'self_gamma', "self_beta"}
+    cross_attention =  { "w_q_cross", "w_k_cross", "w_v_cross", "w_o_cross", "cross_gamma", "cross_beta"}
+    feed_forward = {"w1", "b1", "w2", "b2", "ffn_gamma", "ffn_beta"}
+
+    m_s_att_vals = {k.replace("_self", "").replace("self_",""):layer_params[k] for k in masked_self_attention }
+    cross_att_vals = {k.replace("_cross", "").replace("cross_",""):layer_params[k] for k in cross_attention }
+    feed_forward_vals = {k.replace("ffn_", ""): layer_params[k] for k in feed_forward}
+
+
+    decoded = decoder_layer_masked_self_attention_sublayer(
+      y, **m_s_att_vals, num_heads=num_heads, tgt_mask = tgt_mask
+    )
+    cross = decoder_layer_cross_attention_sublayer(
+      decoded,encoder_output,**cross_att_vals,num_heads=num_heads,src_mask=src_mask
+    )
+    feed_forward = decoder_layer_feed_forward_sublayer(
+      cross, **feed_forward_vals
+    )
+    return feed_forward
 
 # Step 47 - stack_decoder_layers (not yet solved)
 # TODO: implement
