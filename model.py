@@ -382,8 +382,36 @@ def encoder_layer_feed_forward_sublayer(x, w1, b1, w2, b2, gamma, beta):
         x,o,gamma,beta
     )
 
-# Step 41 - assemble_encoder_layer (not yet solved)
-# TODO: implement
+# Step 41 - assemble_encoder_layer
+def assemble_encoder_layer(x, layer_params, num_heads, src_mask):
+    # TODO: chain the self-attention sublayer and the feed-forward sublayer using layer_params.
+    sas_keys = {
+       
+     'w_q', 'w_k', 'w_v', 'w_o', 
+    }
+    ffs_keys = {
+        'w1','b1','w2','b2',
+    }
+
+    ffs_params = {k: layer_params[k] for k in ffs_keys}
+    sas_params = {k: layer_params[k] for k in sas_keys}
+    
+    res =  encoder_layer_self_attention_sublayer(
+        x,
+        **sas_params,
+        gamma = layer_params['ffn_gamma'],
+        beta = layer_params['ffn_beta'],
+        num_heads=num_heads,src_mask=src_mask
+
+    )
+
+
+    return encoder_layer_feed_forward_sublayer(
+        res,**ffs_params,
+        gamma = layer_params['attn_gamma'],
+        beta = layer_params['attn_beta'],
+        
+    )
 
 # Step 42 - stack_encoder_layers (not yet solved)
 # TODO: implement
