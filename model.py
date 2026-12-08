@@ -515,8 +515,11 @@ def tie_output_projection_to_token_embeddings(token_embedding_weight):
     # TODO: return an output projection weight tied to the token embedding matrix
     return token_embedding_weight.transpose(0,1)
 
-# Step 50 - apply_log_softmax_over_vocab (not yet solved)
-# TODO: implement
+# Step 50 - apply_log_softmax_over_vocab
+def apply_log_softmax_over_vocab(logits):
+    # TODO: Convert decoder logits (B, T, V) into log probabilities over the vocabulary axis.
+    log_softmax= torch.nn.LogSoftmax(dim=-1)
+    return log_softmax(logits)
 
 # Step 51 - run_transformer_forward (not yet solved)
 # TODO: implement
