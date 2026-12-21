@@ -676,8 +676,13 @@ def compute_noam_learning_rate(step, d_model, warmup_steps):
     
     return d_model ** (-1/2) * min(step ** (-1/2), step * warmup_steps ** (-3/2))
 
-# Step 58 - build_uniform_smoothing_distribution (not yet solved)
-# TODO: implement
+# Step 58 - build_uniform_smoothing_distribution
+import torch
+
+def build_uniform_smoothing_distribution(shape, vocab_size, epsilon):
+    # TODO: return a float tensor of `shape` filled with epsilon / (vocab_size - 2).
+    tensor = torch.ones(shape)
+    return tensor * (epsilon / (vocab_size-2))
 
 # Step 59 - set_confidence_on_gold_tokens (not yet solved)
 # TODO: implement
