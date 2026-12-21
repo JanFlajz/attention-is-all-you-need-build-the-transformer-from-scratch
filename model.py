@@ -632,8 +632,34 @@ def init_embedding_and_projection_parameters(vocab_size, d_model, tie_weights=Tr
     
     return params
 
-# Step 55 - collect_model_parameters_into_list (not yet solved)
-# TODO: implement
+# Step 55 - collect_model_parameters_into_list
+import torch
+
+
+
+
+def collect_model_parameters_into_list(encoder_layer_params, decoder_layer_params, embedding_params):
+    # TODO: walk the encoder, decoder, and embedding dicts and return a flat deduped list of tensors
+    
+    encoder = set([id(v) for params in encoder_layer_params  for v in params.values()])
+    encoder_values = [v for params in encoder_layer_params  for v in params.values()]
+
+    decoder = set([id(v) for p in  decoder_layer_params for v in p.values()])
+    decoder_values = [v for p in  decoder_layer_params for v in p.values()]
+
+    embedding = set([id(p) for p in  embedding_params.values()])
+    embedding_values = [p for p in embedding_params.values()]
+
+    all_ids = encoder.union(decoder).union(embedding)
+    
+    result = []
+    for l in [encoder_values,decoder_values,embedding_values]:
+        for v in l:
+            if id(v) in all_ids:
+                result.append(v)
+                all_ids.remove(id(v))
+
+    return result
 
 # Step 56 - shift_targets_right_with_start_token (not yet solved)
 # TODO: implement
