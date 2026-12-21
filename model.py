@@ -661,8 +661,14 @@ def collect_model_parameters_into_list(encoder_layer_params, decoder_layer_param
 
     return result
 
-# Step 56 - shift_targets_right_with_start_token (not yet solved)
-# TODO: implement
+# Step 56 - shift_targets_right_with_start_token
+def shift_targets_right_with_start_token(target_ids, start_token_id):
+    # TODO: prepend start_token_id and drop the last column so output shape matches target_ids
+
+    target_ids = torch.roll(target_ids,1,1)
+    target_ids[:,:1] = start_token_id
+    #print(target_ids)
+    return target_ids
 
 # Step 57 - compute_noam_learning_rate (not yet solved)
 # TODO: implement
