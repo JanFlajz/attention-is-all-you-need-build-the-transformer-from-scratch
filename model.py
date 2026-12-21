@@ -519,37 +519,40 @@ def run_transformer_forward(src_ids, tgt_ids, model_params, num_heads, pad_id):
     # model_params keys: src_embedding, tgt_embedding, encoder_layers, decoder_layers, output_projection
     # TODO: embed src with src_embedding and tgt with tgt_embedding, add PE, build masks,
     #       run encoder/decoder, project to log probs.
-    model_params_keys  = {"src_embedding", "tgt_embedding", "encoder_layers", "decoder_layers", "output_projection"}
+    model_params_keys  = {"src_embedding", "tgt_embedding", "encoder_layers", "decoder_layers" ,        "output_projection"}
     model_params_vals = {k: model_params[k] for k in model_params_keys}
     d_model = model_params_vals["src_embedding"].shape[-1]
-    vocab_size = model_params_vals["src_embedding"].shape[0]
-    max_len = model_params_vals["tgt_embedding"].shape[0]
+    vocab_size = tgt_ids.shape[-1]
+    max_len = max(src_ids.shape[1], tgt_ids.shape[1])
     seq_len = max_len
     
+    
+    
+    src_emb = model_params_vals["src_embedding"][src_ids]
+    tgt_emb = model_params_vals["tgt_embedding"][tgt_ids]
+    src_emb = scale_embeddings_by_sqrt_d_model(src_emb, d_model)
+    tgt_emb = scale_embeddings_by_sqrt_d_model(tgt_emb, d_model)
 
-    src_emb =  scale_embeddings_by_sqrt_d_model(model_params_vals["src_embedding"], d_model)
-    tgt_emb = scale_embeddings_by_sqrt_d_model(model_params_vals["tgt_embedding"], d_model)
     sin_pe = build_sinusoidal_positional_encoding(max_len,d_model)
-    
-    
-    print(src_emb.shape)
-    print(tgt_emb.shape)
-    print(sin_pe.shape)
-    a = src_emb + sin_pe[:src_emb.shape[0]] 
-    return torch.tensor([1,1,1])
+
+    src_emb = add_positional_encoding_to_embeddings(src_emb,sin_pe)
     
     tgt_emb = add_positional_encoding_to_embeddings(tgt_emb,sin_pe)
-    src_emb = add_positional_encoding_to_embeddings(src_emb,sin_pe)
-    p_mask = build_padding_mask(max_len,pad_id)
+
+    p_mask = build_padding_mask(src_ids,pad_id)
     c_mask = build_causal_mask(seq_len)
+
     mask = combine_padding_and_causal_masks(p_mask,c_mask)
 
-    encoder_output = stack_encoder_layers(src_emb, model_params_vals['encoder_layers'], num_heads,mask)
-    decoder_output = stack_decoder_layers(tgt_emb, encoder_output,model_params_vals['decoder_layers'], num_heads,mask,mask)
+    
+    encoder_output = stack_encoder_layers(src_emb, model_params_vals['encoder_layers'], num_heads,p_mask)
+    decoder_output = stack_decoder_layers(tgt_emb, encoder_output,model_params_vals['decoder_layers'], num_heads,p_mask,mask)
+    
 
     logits = apply_final_output_projection(decoder_output,model_params_vals['output_projection'],output_projection_bias=None)
-
-    return apply_log_softmax_over_vocab(logits)
+    
+    probs = apply_log_softmax_over_vocab(logits)
+    return probs
 
 # Step 52 - init_encoder_layer_parameters (not yet solved)
 # TODO: implement
