@@ -748,8 +748,18 @@ def compute_token_accuracy_ignoring_pad(log_probabilities, gold_token_ids, pad_i
         return sum_non_pad
     return (torch.sum(mask == non_pad) - torch.sum(ignored))/torch.sum(non_pad)
 
-# Step 64 - initialize_adam_optimizer_state (not yet solved)
-# TODO: implement
+# Step 64 - initialize_adam_optimizer_state
+import torch
+
+def initialize_adam_optimizer_state(parameter_list):
+    """Allocate Adam m, v zero buffers and a step counter t=0."""
+    # TODO: allocate zero buffers for first and second moments, plus step counter
+    params = {
+        'm':[torch.zeros_like(t) for t in parameter_list], 
+        'v':[torch.zeros_like(t) for t in parameter_list], 
+        't':0
+    }
+    return params
 
 # Step 65 - update_adam_first_moment (not yet solved)
 # TODO: implement
