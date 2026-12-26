@@ -846,15 +846,22 @@ def compute_batch_training_loss(src_batch, tgt_batch, model_params, config):
     smoothing = config['smoothing']
     gold_tokens = tgt_batch
     
-    target_ids = shift_targets_right_with_start_token(tgt_batch,start_id)
-    probs = run_transformer_forward(src_batch,target_ids,model_params,num_heads, pad_id)
-    smooth_dist = build_uniform_smoothing_distribution(probs.shape,vocab_size,smoothing)
+    tgt_ids = shift_targets_right_with_start_token(src_batch,start_id)
+    
+    log_probs = run_transformer_forward(tgt_ids,src_batch,model_params,num_heads, pad_id)
+    
+    
+    
+    
+    smooth_dist = build_uniform_smoothing_distribution(log_probs.shape,vocab_size,smoothing)
     conf = set_confidence_on_gold_tokens(smooth_dist,gold_tokens,confidence=0.9)
     padded_cols = zero_pad_column_and_pad_token_rows(smooth_dist,gold_tokens,pad_id)
-    total_loss = compute_label_smoothed_kl_loss(torch.log(probs),smooth_dist)
+    total_loss = compute_label_smoothed_kl_loss(log_probs,smooth_dist)
     
 
-    return average_loss_over_non_pad_tokens(total_loss,gold_tokens,pad_id)
+    loss =  average_loss_over_non_pad_tokens(total_loss,gold_tokens,pad_id)
+    
+    return loss
 
 # Step 72 - run_training_step_with_backprop (not yet solved)
 # TODO: implement
@@ -862,8 +869,17 @@ def compute_batch_training_loss(src_batch, tgt_batch, model_params, config):
 # Step 73 - run_training_loop_for_steps (not yet solved)
 # TODO: implement
 
-# Step 74 - pick_next_token_by_argmax (not yet solved)
-# TODO: implement
+# Step 74 - pick_next_token_by_argmax
+import torch
+
+def pick_next_token_by_argmax(final_step_logits):
+    """Greedy: return argmax token id per batch row.
+
+    final_step_logits: FloatTensor of shape (batch, vocab_size)
+    returns: LongTensor of shape (batch,)
+    """
+    # TODO: pick the next greedy token id by taking the argmax over the vocab axis
+    return torch.argmax(final_step_logits,dim=-1)
 
 # Step 75 - compute_length_penalty (not yet solved)
 # TODO: implement
