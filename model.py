@@ -706,7 +706,7 @@ import torch
 def zero_pad_column_and_pad_token_rows(smoothed_distribution, gold_token_ids, pad_id):
     # TODO: zero the pad column and the rows where the gold token equals pad_id
     gold_token_ids = gold_token_ids.long()
-
+    dist = smoothed_distribution
     idx = (gold_token_ids == pad_id).nonzero(as_tuple=True)
     dist[idx] = torch.zeros(dist.shape[-1])
 
@@ -829,8 +829,32 @@ def zero_all_parameter_gradients(parameter_list):
     for p in parameter_list:
         p.grad = None
 
-# Step 71 - compute_batch_training_loss (not yet solved)
-# TODO: implement
+# Step 71 - compute_batch_training_loss
+def compute_batch_training_loss(src_batch, tgt_batch, model_params, config):
+    """One teacher-forced forward pass -> label-smoothed KL loss averaged over non-pad tokens.
+
+    model_params (read only; the same dict run_transformer_forward takes):
+      src_embedding, tgt_embedding, output_projection, encoder_layers, decoder_layers
+    config keys:
+      pad_id, start_id, vocab_size, smoothing, num_heads
+    """
+    # TODO: shift targets right, run the forward pass, build smoothed targets, and average the KL loss over non-pad tokens.
+    pad_id = config['pad_id']
+    start_id = config['start_id']
+    num_heads = config['num_heads']
+    vocab_size = config['vocab_size']
+    smoothing = config['smoothing']
+    gold_tokens = tgt_batch
+    
+    target_ids = shift_targets_right_with_start_token(tgt_batch,start_id)
+    probs = run_transformer_forward(src_batch,target_ids,model_params,num_heads, pad_id)
+    smooth_dist = build_uniform_smoothing_distribution(probs.shape,vocab_size,smoothing)
+    conf = set_confidence_on_gold_tokens(smooth_dist,gold_tokens,confidence=0.9)
+    padded_cols = zero_pad_column_and_pad_token_rows(smooth_dist,gold_tokens,pad_id)
+    total_loss = compute_label_smoothed_kl_loss(torch.log(probs),smooth_dist)
+    
+
+    return average_loss_over_non_pad_tokens(total_loss,gold_tokens,pad_id)
 
 # Step 72 - run_training_step_with_backprop (not yet solved)
 # TODO: implement
