@@ -891,7 +891,7 @@ import torch
 
 def compute_candidate_scores(beam_scores, next_token_log_probs):
     # TODO: add each beam's running log-prob to its row of next-token log probs.
-    return   (next_token_log_probs.transpose(1,0)+ beam_scores).transpose(1,0)
+    return   next_token_log_probs+ beam_scores.unsqueeze(-1)
 
 # Step 77 - select_top_k_candidates (not yet solved)
 # TODO: implement
