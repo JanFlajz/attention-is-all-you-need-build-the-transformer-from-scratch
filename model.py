@@ -893,8 +893,25 @@ def compute_candidate_scores(beam_scores, next_token_log_probs):
     # TODO: add each beam's running log-prob to its row of next-token log probs.
     return   next_token_log_probs+ beam_scores.unsqueeze(-1)
 
-# Step 77 - select_top_k_candidates (not yet solved)
-# TODO: implement
+# Step 77 - select_top_k_candidates
+import torch
+
+def select_top_k_candidates(candidate_scores, k):
+    # TODO: pick the top k (beam_index, token_id, score) triples from candidate_scores
+    shape = candidate_scores.shape
+    candidate_scores = candidate_scores.flatten()
+    topk =  torch.topk(candidate_scores,k,dim=-1)
+    top_k_beams = {} 
+    top_k_beams['scores'] = topk[0]
+    beams = []
+    token_ids = []
+    for k in topk[-1]:
+        beams.append(k // shape[-1])
+        token_ids.append(k % shape[-1])
+
+    top_k_beams['token_ids'] = torch.Tensor(token_ids).to(torch.int64)
+    top_k_beams['beam_indices'] = torch.Tensor(beams).to(torch.int64)
+    return top_k_beams
 
 # Step 78 - append_tokens_to_beam_sequences (not yet solved)
 # TODO: implement
