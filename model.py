@@ -530,6 +530,7 @@ def run_transformer_forward(src_ids, tgt_ids, model_params, num_heads, pad_id):
     
     src_emb = model_params_vals["src_embedding"][src_ids]
     tgt_emb = model_params_vals["tgt_embedding"][tgt_ids]
+    
     src_emb = scale_embeddings_by_sqrt_d_model(src_emb, d_model)
     tgt_emb = scale_embeddings_by_sqrt_d_model(tgt_emb, d_model)
 
@@ -844,27 +845,50 @@ def compute_batch_training_loss(src_batch, tgt_batch, model_params, config):
     num_heads = config['num_heads']
     vocab_size = config['vocab_size']
     smoothing = config['smoothing']
-    gold_tokens = tgt_batch
+    gold_tokens = tgt_batch.clone()
     
-    tgt_ids = shift_targets_right_with_start_token(src_batch,start_id)
+    shifted_tgts = shift_targets_right_with_start_token(tgt_batch,start_id)
+    log_probs = run_transformer_forward(src_batch,shifted_tgts,model_params,num_heads,pad_id)
     
-    log_probs = run_transformer_forward(tgt_ids,src_batch,model_params,num_heads, pad_id)
+    smooth_dist = build_uniform_smoothing_distribution(log_probs.shape,vocab_size,0.1)
     
-    
-    
-    
-    smooth_dist = build_uniform_smoothing_distribution(log_probs.shape,vocab_size,smoothing)
-    conf = set_confidence_on_gold_tokens(smooth_dist,gold_tokens,confidence=0.9)
-    padded_cols = zero_pad_column_and_pad_token_rows(smooth_dist,gold_tokens,pad_id)
-    total_loss = compute_label_smoothed_kl_loss(log_probs,smooth_dist)
+    smooth_dist = set_confidence_on_gold_tokens(smooth_dist,gold_tokens,smoothing)
+    smooth_dist = zero_pad_column_and_pad_token_rows(smooth_dist,gold_tokens,pad_id)
+
+    kl_loss = compute_label_smoothed_kl_loss(log_probs,smooth_dist)
+    loss = average_loss_over_non_pad_tokens(kl_loss,gold_tokens,pad_id)
+
+
+
     
 
-    loss =  average_loss_over_non_pad_tokens(total_loss,gold_tokens,pad_id)
-    
     return loss
 
-# Step 72 - run_training_step_with_backprop (not yet solved)
-# TODO: implement
+# Step 72 - run_training_step_with_backprop
+import torch
+
+def run_training_step_with_backprop(src_batch, tgt_batch, parameter_list, model_params, optimizer_state, step_number, config):
+    """Run one training iteration: zero grads, forward, backward, Noam LR, Adam step.
+
+    Returns the scalar loss value for the step as a Python float.
+    """
+    # TODO: zero grads, compute loss, backward, look up Noam LR, apply Adam step
+    d_model = config['d_model']
+    warmup_steps = config['warmup_steps']
+    zero_all_parameter_gradients(parameter_list)
+
+    loss = compute_batch_training_loss(src_batch,tgt_batch,model_params,config)
+    loss.backward()
+
+    lr = compute_noam_learning_rate(step_number,d_model,warmup_steps)
+    optimizer_state = apply_adam_step_to_all_parameters(parameter_list,optimizer_state,lr)
+    for i,p in enumerate(parameter_list):
+        if p.requires_grad and p.grad is None:
+            print(i)
+            print(len(parameter_list))
+    #print(all(p.grad is not None for p in params if p.requires_grad))
+
+    return loss.item()
 
 # Step 73 - run_training_loop_for_steps (not yet solved)
 # TODO: implement
