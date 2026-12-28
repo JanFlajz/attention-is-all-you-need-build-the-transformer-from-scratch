@@ -927,6 +927,17 @@ def mark_finished_beams(token_ids, finished_flags, end_token_id):
     # TODO: return updated boolean finished flags for each beam given the new token ids
     return torch.where((token_ids == end_token_id) | (finished_flags == True),True,False)
 
-# Step 80 - select_best_finished_beam (not yet solved)
-# TODO: implement
+# Step 80 - select_best_finished_beam
+def select_best_finished_beam(finished_sequences, finished_scores, alpha):
+    # TODO: return the finished beam with the highest length-penalized score
+    res = {}
+    res['sequence'] = None
+    res['score'] = - torch.inf
+    for i,s in enumerate(finished_sequences):
+        score = finished_scores[i]/ compute_length_penalty(len(s),alpha)
+        if score > res['score']:
+            res['sequence'] = s
+            res['score'] = score
+
+    return res
 
