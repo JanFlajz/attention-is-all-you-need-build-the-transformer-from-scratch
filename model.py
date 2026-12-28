@@ -523,7 +523,7 @@ def run_transformer_forward(src_ids, tgt_ids, model_params, num_heads, pad_id):
     model_params_keys  = {"src_embedding", "tgt_embedding", "encoder_layers", "decoder_layers" ,        "output_projection"}
     model_params_vals = {k: model_params[k] for k in model_params_keys}
     d_model = model_params_vals["src_embedding"].shape[-1]
-    vocab_size = tgt_ids.shape[-1]
+    vocab_size = model_params_vals["src_embedding"].shape[0]
     max_len = max(src_ids.shape[1], tgt_ids.shape[1])
     seq_len = max_len
     
