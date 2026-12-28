@@ -394,7 +394,8 @@ def assemble_encoder_layer(x, layer_params, num_heads, src_mask):
         **sas_params,
         gamma = layer_params['ffn_gamma'],
         beta = layer_params['ffn_beta'],
-        num_heads=num_heads,src_mask=src_mask
+        num_heads=num_heads,
+        src_mask=src_mask
 
     )
 
