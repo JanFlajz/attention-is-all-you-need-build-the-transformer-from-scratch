@@ -544,7 +544,7 @@ def run_transformer_forward(src_ids, tgt_ids, model_params, num_heads, pad_id):
     c_mask = build_causal_mask(seq_len)
 
     mask = combine_padding_and_causal_masks(p_mask,c_mask)
-
+    
     
     encoder_output = stack_encoder_layers(src_emb, model_params_vals['encoder_layers'], num_heads,p_mask)
     decoder_output = stack_decoder_layers(tgt_emb, encoder_output,model_params_vals['decoder_layers'], num_heads,p_mask,mask)
@@ -847,6 +847,7 @@ def compute_batch_training_loss(src_batch, tgt_batch, model_params, config):
     smoothing = config['smoothing']
     gold_tokens = tgt_batch.clone()
     
+    
     shifted_tgts = shift_targets_right_with_start_token(tgt_batch,start_id)
     log_probs = run_transformer_forward(src_batch,shifted_tgts,model_params,num_heads,pad_id)
     
@@ -856,12 +857,10 @@ def compute_batch_training_loss(src_batch, tgt_batch, model_params, config):
     smooth_dist = zero_pad_column_and_pad_token_rows(smooth_dist,gold_tokens,pad_id)
 
     kl_loss = compute_label_smoothed_kl_loss(log_probs,smooth_dist)
-    loss = average_loss_over_non_pad_tokens(kl_loss,gold_tokens,pad_id)
-
-
-
+    loss = average_loss_over_non_pad_tokens(kl_loss,tgt_batch,pad_id)
     
-
+    
+    
     return loss
 
 # Step 72 - run_training_step_with_backprop
