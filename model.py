@@ -392,8 +392,8 @@ def assemble_encoder_layer(x, layer_params, num_heads, src_mask):
     res =  encoder_layer_self_attention_sublayer(
         x,
         **sas_params,
-        gamma = layer_params['ffn_gamma'],
-        beta = layer_params['ffn_beta'],
+        gamma = layer_params['attn_gamma'],
+        beta = layer_params['attn_beta'],
         num_heads=num_heads,
         src_mask=src_mask
 
@@ -402,8 +402,8 @@ def assemble_encoder_layer(x, layer_params, num_heads, src_mask):
 
     return encoder_layer_feed_forward_sublayer(
         res,**ffs_params,
-        gamma = layer_params['attn_gamma'],
-        beta = layer_params['attn_beta'],
+        gamma = layer_params['ffn_gamma'],
+        beta = layer_params['ffn_beta'],
         
     )
 
